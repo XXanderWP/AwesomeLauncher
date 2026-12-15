@@ -3,6 +3,7 @@ const fs = require('fs-extra')
 const path = require('node:path')
 
 const NEOFORGE_MOD_TYPE = 'NeoForgeMod'
+const NEOFORGE_LOCATOR_MODULE = 'ru.awesomecraft.launcher.neoforgelocator'
 
 function isMinecraftAtLeast(version, minimum) {
   const parse = (value) => value.split('.').map((part) => Number.parseInt(part, 10) || 0)
@@ -63,23 +64,34 @@ function writeNeoForgeModManifest(commonDir, serverId, mods) {
   return { manifestPath, modRoot: root, entries }
 }
 
-function injectLocatorJvmArguments(args, locatorJar, manifestPath, modRoot) {
+function injectLocatorJvmArguments(args, locatorJar, manifestPath, modRoot, mainClass) {
   if (!fs.pathExistsSync(locatorJar)) {
     throw new Error(`Bundled NeoForge locator is missing: ${locatorJar}`)
   }
-
-  const modulePathIndex = args.findIndex((arg) => arg === '-p' || arg === '--module-path')
-  if (modulePathIndex < 0 || typeof args[modulePathIndex + 1] !== 'string') {
-    throw new Error('NeoForge launch profile has no module path for the AwesomeCraft locator')
+  const classpathIndex = args.findIndex((arg) => arg === '-cp' || arg === '--class-path')
+  if (classpathIndex < 0 || typeof args[classpathIndex + 1] !== 'string') {
+    throw new Error('NeoForge launch profile has no classpath for the AwesomeCraft locator')
   }
-  args[modulePathIndex + 1] = `${args[modulePathIndex + 1]}${path.delimiter}${locatorJar}`
-  args.push(`-Dawesomecraft.neoforge.modManifest=${manifestPath}`)
-  args.push(`-Dawesomecraft.neoforge.modRoot=${modRoot}`)
+  const classpathEntries = args[classpathIndex + 1].split(path.delimiter)
+  if (!classpathEntries.includes(locatorJar)) {
+    classpathEntries.push(locatorJar)
+    args[classpathIndex + 1] = classpathEntries.join(path.delimiter)
+  }
+  // BootstrapLauncher builds ModLauncher's BOOT layer from the legacy
+  // classpath. Keep the named locator beside fml_loader there so its service
+  // provider is visible to ServiceLoader in the same layer.
+  const jvmOptions = [
+    `-Dawesomecraft.neoforge.modManifest=${manifestPath}`,
+    `-Dawesomecraft.neoforge.modRoot=${modRoot}`
+  ]
+  const mainClassIndex = mainClass ? args.findIndex((arg) => arg === mainClass) : -1
+  args.splice(mainClassIndex >= 0 ? mainClassIndex : args.length, 0, ...jvmOptions)
   return args
 }
 
 module.exports = {
   NEOFORGE_MOD_TYPE,
+  NEOFORGE_LOCATOR_MODULE,
   injectLocatorJvmArguments,
   locatorGeneration,
   safeManifestDirectory,

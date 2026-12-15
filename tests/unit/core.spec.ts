@@ -744,17 +744,17 @@ describe('NeoForge central locator', () => {
     await fs.remove(commonDir)
   })
 
-  it('adds the locator to module path and passes the manifest properties', async () => {
+  it('adds the locator to the legacy classpath and passes manifest properties', async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ac-locator-args-'))
     const locator = path.join(root, 'locator.jar')
     await fs.outputFile(locator, 'jar')
     const args = injectLocatorJvmArguments(
-      ['-p', 'loader.jar'],
+      ['-cp', 'loader.jar', 'Main'],
       locator,
       path.join(root, 'mods.list'),
       path.join(root, 'mods')
     )
-    expect(args[1]).toContain(locator)
+    expect(args).toContain(`loader.jar${path.delimiter}${locator}`)
     expect(args).toContain(`-Dawesomecraft.neoforge.modManifest=${path.join(root, 'mods.list')}`)
     expect(args).toContain(`-Dawesomecraft.neoforge.modRoot=${path.join(root, 'mods')}`)
     await fs.remove(root)

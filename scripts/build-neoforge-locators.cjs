@@ -18,7 +18,7 @@ function run(command, args) {
   }
 }
 
-function buildLocator({ root, name, release, classpath }) {
+function buildLocator({ root, name, release, classpath, module }) {
   const project = path.join(root, 'neoforge-locator', name)
   const buildRoot = fs.mkdtempSync(path.join(os.tmpdir(), `awesomecraft-${name}-`))
   const classes = path.join(buildRoot, 'classes')
@@ -37,15 +37,16 @@ function buildLocator({ root, name, release, classpath }) {
   }
   visit(path.join(project, 'src'))
 
-  run('javac', [
+  const compileArgs = [
     '--release',
     String(release),
-    '-cp',
+    module ? '--module-path' : '-cp',
     classpath.join(path.delimiter),
     '-d',
     classes,
     ...sources
-  ])
+  ]
+  run('javac', compileArgs)
   fs.cpSync(path.join(project, 'resources'), classes, { recursive: true })
   run('jar', [
     '--create',
@@ -73,7 +74,8 @@ function main() {
     root,
     name: 'modern-1.20.5',
     release: 21,
-    classpath: [argument('--modern-loader')]
+    classpath: [argument('--modern-loader')],
+    module: true
   })
 }
 

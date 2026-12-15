@@ -48,10 +48,15 @@ under `common/mods/forge`, and FabricMod under `common/mods/fabric`.
 NeoForge does not receive `--fml.modLists` or `--fml.mavenRoots`. Before spawn,
 the launcher writes a server-specific allow-list under
 `common/mod-manifests/<server-hash>/neoforge.list` and adds one bundled FML
-candidate locator to the module path:
+candidate locator to the legacy classpath. BootstrapLauncher promotes legacy
+classpath JARs into ModLauncher's BOOT module layer, keeping the locator and
+NeoForge's `fml_loader` services in the same layer:
 
 - Minecraft 1.20.1–1.20.4: legacy `IModLocator` implementation
 - Minecraft 1.20.5+: modern `IModFileCandidateLocator` implementation
+
+The locator remains a named module with a normal `fml_loader` dependency; no
+extra module-path roots are needed.
 
 The locator validates that every listed real path is a JAR below
 `common/mods/neoforge`; it never scans the whole common store. NeoForge's normal

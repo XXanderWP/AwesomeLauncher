@@ -634,18 +634,6 @@ class ProcessBuilder {
     }
 
     if (this.usingNeoForgeLoader) {
-      if (!this.neoForgeLocator) {
-        throw new Error('NeoForge locator manifest was not prepared')
-      }
-      args = injectLocatorJvmArguments(
-        args,
-        this.neoForgeLocator.locatorJar,
-        this.neoForgeLocator.manifestPath,
-        this.neoForgeLocator.modRoot
-      )
-    }
-
-    if (this.usingNeoForgeLoader) {
       const expectedIgnoredJars = new Set([
         `${this.modManifest.id}.jar`,
         `${this.modManifest.id}-client.jar`,
@@ -830,6 +818,22 @@ class ProcessBuilder {
     args = args.filter((arg) => {
       return arg != null
     })
+
+    // The NeoForge classpath placeholder is resolved above. Inject the central
+    // locator only afterwards so it can also place the matching fml_loader JAR
+    // on the module path for named-module service resolution.
+    if (this.usingNeoForgeLoader) {
+      if (!this.neoForgeLocator) {
+        throw new Error('NeoForge locator manifest was not prepared')
+      }
+      args = injectLocatorJvmArguments(
+        args,
+        this.neoForgeLocator.locatorJar,
+        this.neoForgeLocator.manifestPath,
+        this.neoForgeLocator.modRoot,
+        this.modManifest.mainClass
+      )
+    }
 
     return args
   }
