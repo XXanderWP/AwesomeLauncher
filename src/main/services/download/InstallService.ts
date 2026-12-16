@@ -57,11 +57,16 @@ export class InstallService {
           windowsHide: true
         })
         const version = `${stdout}\n${stderr}`.match(/version\s+"([^"]+)"/i)?.[1]
-        const major = version?.startsWith('1.') ? Number(version.split('.')[1]) : Number(version?.split('.')[0])
+        const major = version?.startsWith('1.')
+          ? Number(version.split('.')[1])
+          : Number(version?.split('.')[0])
         const minimum = Number(semverRange.match(/>=\s*(\d+)/)?.[1] || suggestedMajor)
         const maximum = Number(semverRange.match(/<\s*(\d+)/)?.[1] || Number.POSITIVE_INFINITY)
         if (Number.isFinite(major) && major >= minimum && major < maximum) {
-          await this.config.setJavaSettings(serverId, { ...javaSettings, javaPath: javaSettings.javaPath })
+          await this.config.setJavaSettings(serverId, {
+            ...javaSettings,
+            javaPath: javaSettings.javaPath
+          })
           return javaSettings.javaPath
         }
       } catch {
