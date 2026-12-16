@@ -59,7 +59,10 @@ if [ "$autofixed" -eq 1 ]; then
     trap - EXIT
 
     echo "▶ Retrying push with autofix commit..."
-    if HUSKY_AUTOPUSH_RETRY=1 git push "$@"; then
+    # Git invokes pre-push hooks with only <remote-name> <remote-url>.
+    # Passing "$@" back to git push treats the URL as a refspec. Push the
+    # current branch explicitly instead.
+    if HUSKY_AUTOPUSH_RETRY=1 git push "$1" HEAD; then
       echo "✔ Push succeeded after autofix commit."
       echo "  (The error below is from the superseded original push — safe to ignore.)"
       # Abort this push: its ref list is stale and must not be sent.
