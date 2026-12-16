@@ -77,6 +77,23 @@ function injectLocatorJvmArguments(args, locatorJar, manifestPath, modRoot, main
     classpathEntries.push(locatorJar)
     args[classpathIndex + 1] = classpathEntries.join(path.delimiter)
   }
+  // Sodium keeps shared implementation classes in its outer container while
+  // exposing the actual NeoForge mod as META-INF/jarjar/*-mod.jar. The
+  // container must remain on the legacy classpath for those classes.
+  try {
+    const centralMods = fs.readFileSync(manifestPath, 'utf8')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith('#'))
+    for (const modPath of centralMods) {
+      if (path.basename(modPath).toLowerCase().startsWith('sodium-') && !classpathEntries.includes(modPath)) {
+        classpathEntries.push(modPath)
+      }
+    }
+    args[classpathIndex + 1] = classpathEntries.join(path.delimiter)
+  } catch {
+    // The locator will report an invalid manifest during launch if needed.
+  }
   // BootstrapLauncher builds ModLauncher's BOOT layer from the legacy
   // classpath. Keep the named locator beside fml_loader there so its service
   // provider is visible to ServiceLoader in the same layer.
