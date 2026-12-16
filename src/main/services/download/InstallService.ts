@@ -1,4 +1,6 @@
 import { BrowserWindow } from 'electron'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import path from 'path'
 import fs from 'fs-extra'
 import { FullRepair, MojangIndexProcessor, DistributionIndexProcessor } from 'helios-core/dl'
@@ -21,6 +23,8 @@ import {
   migrateLegacyPackMods,
   runWithUserModsOmittedFromDistroCache
 } from './fileSync'
+
+const execFileAsync = promisify(execFile)
 
 export interface InstallResult {
   versionData: any
@@ -48,7 +52,26 @@ export class InstallService {
   ): Promise<string> {
     const javaSettings = this.config.getJavaSettings(serverId)
     if (javaSettings.javaPath && (await fs.pathExists(javaSettings.javaPath))) {
-      return javaSettings.javaPath
+      try {
+        const { stderr, stdout } = await execFileAsync(javaSettings.javaPath, ['-version'], {
+          windowsHide: true
+        })
+        const version = `${stdout}\n${stderr}`.match(/version\s+"([^"]+)"/i)?.[1]
+        const major = version?.startsWith('1.')
+          ? Number(version.split('.')[1])
+          : Number(version?.split('.')[0])
+        const minimum = Number(semverRange.match(/>=\s*(\d+)/)?.[1] || suggestedMajor)
+        const maximum = Number(semverRange.match(/<\s*(\d+)/)?.[1] || Number.POSITIVE_INFINITY)
+        if (Number.isFinite(major) && major >= minimum && major < maximum) {
+          await this.config.setJavaSettings(serverId, {
+            ...javaSettings,
+            javaPath: javaSettings.javaPath
+          })
+          return javaSettings.javaPath
+        }
+      } catch {
+        // The configured executable is missing or not runnable; repair it below.
+      }
     }
 
     this.emitProgress({
@@ -108,11 +131,7 @@ export class InstallService {
     javaSettings: JavaServerSettings,
     exec: string
   ): Promise<void> {
-    if (this.config.hasJavaOverride(serverId)) {
-      await this.config.setJavaSettings(serverId, { ...javaSettings, javaPath: exec })
-      return
-    }
-    await this.config.setJavaDefaults({ ...this.config.getJavaDefaults(), javaPath: exec })
+    await this.config.setJavaSettings(serverId, { ...javaSettings, javaPath: exec })
   }
 
   async verifyAndRepair(serverId: string): Promise<{
