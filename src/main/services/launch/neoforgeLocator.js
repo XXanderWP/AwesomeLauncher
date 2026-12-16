@@ -81,12 +81,16 @@ function injectLocatorJvmArguments(args, locatorJar, manifestPath, modRoot, main
   // exposing the actual NeoForge mod as META-INF/jarjar/*-mod.jar. The
   // container must remain on the legacy classpath for those classes.
   try {
-    const centralMods = fs.readFileSync(manifestPath, 'utf8')
+    const centralMods = fs
+      .readFileSync(manifestPath, 'utf8')
       .split(/\r?\n/)
       .map((line) => line.trim())
       .filter((line) => line && !line.startsWith('#'))
     for (const modPath of centralMods) {
-      if (path.basename(modPath).toLowerCase().startsWith('sodium-') && !classpathEntries.includes(modPath)) {
+      if (
+        path.basename(modPath).toLowerCase().startsWith('sodium-') &&
+        !classpathEntries.includes(modPath)
+      ) {
         classpathEntries.push(modPath)
       }
     }
