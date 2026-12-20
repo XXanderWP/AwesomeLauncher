@@ -322,11 +322,23 @@ function warmLinuxGraphics(env = {}, platform = process.platform) {
   )
 }
 
+/**
+ * Extra vars always passed to the game. Steam Input (Steam Deck / ROG Ally on
+ * SteamOS) exposes the pad as a virtual Xbox 360 device that SDL3 ignores unless
+ * the process is started by Steam; without this, mods like Controlify log
+ * "No controllers found". A user-provided value wins.
+ */
+const GAME_DEFAULT_ENV = {
+  SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD: '1'
+}
+
 function buildMinecraftProcessEnv(baseEnv = process.env, platform = process.platform) {
-  if (platform === 'linux') {
-    return buildLinuxMinecraftEnv(baseEnv)
+  const env = platform === 'linux' ? buildLinuxMinecraftEnv(baseEnv) : { ...baseEnv }
+  for (const [key, value] of Object.entries(GAME_DEFAULT_ENV)) {
+    const user = baseEnv[key]
+    env[key] = user != null && user !== '' ? user : value
   }
-  return { ...baseEnv }
+  return env
 }
 
 /**
@@ -397,5 +409,6 @@ module.exports = {
   spawnMinecraftProcess,
   stageAuthlibInjector,
   LINUX_PASSTHROUGH,
-  LINUX_MINECRAFT_PATH
+  LINUX_MINECRAFT_PATH,
+  GAME_DEFAULT_ENV
 }

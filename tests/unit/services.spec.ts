@@ -747,6 +747,21 @@ describe('launchEnv', () => {
     expect(env.__GL_THREADED_OPTIMIZATIONS).toBeUndefined()
     expect(env.ELECTRON_RUN_AS_NODE).toBe('1')
   })
+
+  it('allows Steam virtual gamepad in SDL on all platforms', () => {
+    for (const platform of ['linux', 'win32', 'darwin'] as const) {
+      const env = buildMinecraftProcessEnv({ PATH: '/usr/bin' }, platform)
+      expect(env.SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD).toBe('1')
+    }
+  })
+
+  it('keeps a user-provided SDL gamepad override', () => {
+    const env = buildMinecraftProcessEnv(
+      { PATH: '/usr/bin', SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD: '0' },
+      'linux'
+    )
+    expect(env.SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD).toBe('0')
+  })
 })
 
 describe('linuxDesktopShortcut paths', () => {
