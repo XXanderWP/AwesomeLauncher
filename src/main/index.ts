@@ -32,6 +32,12 @@ import {
   installLinuxDesktopShortcut,
   removeLinuxDesktopShortcut
 } from './services/desktop/linuxDesktopShortcut'
+import {
+  getSteamShortcutStatus,
+  installSteamShortcut,
+  removeSteamShortcut
+} from './services/desktop/steamShortcut'
+import { isSteamGameMode } from '../shared/steamMode'
 import { IPC } from '../shared/types'
 import type { AppConfig, UpdateMode } from '../shared/types'
 import { bytesToMb } from '../shared/ramValidation'
@@ -188,6 +194,12 @@ function createWindow(): void {
   })
 
   mainWindow.setMenuBarVisibility(false)
+  // Touch screens: pinch-zoom would scale the whole launcher UI.
+  void mainWindow.webContents.setVisualZoomLevelLimits(1, 1)
+  if (isSteamGameMode()) {
+    // Game Mode / Big Picture: no desktop to drag windows around, fill the screen.
+    mainWindow.setFullScreen(true)
+  }
 
   const sendMaximized = (): void => {
     mainWindow?.webContents.send(IPC.EVENT_WINDOW_MAXIMIZED, mainWindow.isMaximized())
@@ -543,6 +555,10 @@ function registerIpc(): void {
   ipcMain.handle(IPC.DESKTOP_SHORTCUT_STATUS, () => getLinuxShortcutStatus())
   ipcMain.handle(IPC.DESKTOP_SHORTCUT_INSTALL, () => installLinuxDesktopShortcut())
   ipcMain.handle(IPC.DESKTOP_SHORTCUT_REMOVE, () => removeLinuxDesktopShortcut())
+  ipcMain.handle(IPC.STEAM_SHORTCUT_STATUS, () => getSteamShortcutStatus())
+  ipcMain.handle(IPC.STEAM_SHORTCUT_INSTALL, () => installSteamShortcut())
+  ipcMain.handle(IPC.STEAM_SHORTCUT_REMOVE, () => removeSteamShortcut())
+  ipcMain.handle(IPC.APP_INPUT_ENV, () => ({ steamMode: isSteamGameMode() }))
 
   ipcMain.handle(IPC.WINDOW_MINIMIZE, () => {
     mainWindow?.minimize()

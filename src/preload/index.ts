@@ -40,6 +40,19 @@ export interface DesktopShortcutStatus {
   execPath: string
 }
 
+export interface SteamShortcutStatus {
+  supported: boolean
+  steamFound: boolean
+  installed: boolean
+  steamRunning: boolean
+  execPath: string
+}
+
+export interface InputEnv {
+  /** Launched from Steam Big Picture / Game Mode (gamescope, SteamOS). */
+  steamMode: boolean
+}
+
 const api = {
   getVersion: (): Promise<string> => ipcRenderer.invoke(IPC.APP_VERSION),
   getPlatform: (): Promise<NodeJS.Platform> => ipcRenderer.invoke(IPC.APP_PLATFORM),
@@ -169,6 +182,13 @@ const api = {
     ipcRenderer.invoke(IPC.DESKTOP_SHORTCUT_INSTALL),
   removeDesktopShortcut: (): Promise<DesktopShortcutStatus> =>
     ipcRenderer.invoke(IPC.DESKTOP_SHORTCUT_REMOVE),
+  getSteamShortcutStatus: (): Promise<SteamShortcutStatus> =>
+    ipcRenderer.invoke(IPC.STEAM_SHORTCUT_STATUS),
+  installSteamShortcut: (): Promise<SteamShortcutStatus> =>
+    ipcRenderer.invoke(IPC.STEAM_SHORTCUT_INSTALL),
+  removeSteamShortcut: (): Promise<SteamShortcutStatus> =>
+    ipcRenderer.invoke(IPC.STEAM_SHORTCUT_REMOVE),
+  getInputEnv: (): Promise<InputEnv> => ipcRenderer.invoke(IPC.APP_INPUT_ENV),
 
   windowMinimize: (): Promise<boolean> => ipcRenderer.invoke(IPC.WINDOW_MINIMIZE),
   windowToggleMaximize: (): Promise<boolean> => ipcRenderer.invoke(IPC.WINDOW_TOGGLE_MAXIMIZE),
