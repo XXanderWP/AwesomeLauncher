@@ -26,6 +26,7 @@ import { LogsPage } from './pages/LogsPage'
 import { ModDropNoticeModal, ModInstallConfirmModal } from './components/ModDropModals'
 import { LegacyDataModal } from './components/LegacyDataModal'
 import { TitleBar } from './components/TitleBar'
+import { installInputNavigation } from './lib/inputNavigation'
 
 type View = 'home' | 'settings' | 'logs'
 
@@ -60,6 +61,14 @@ function archivedInstanceSummary(id: string, name: string): DistroServerSummary 
 }
 
 export function App(): React.JSX.Element {
+  useEffect(() => {
+    const cleanup = installInputNavigation()
+    void window.awesomeAPI.getInputEnv().then((env) => {
+      document.documentElement.classList.toggle('steam-mode', env.steamMode)
+    })
+    return cleanup
+  }, [])
+
   const [ready, setReady] = useState(false)
   const [config, setConfig] = useState<AppConfig | null>(null)
   const [servers, setServers] = useState<DistroServerSummary[]>([])

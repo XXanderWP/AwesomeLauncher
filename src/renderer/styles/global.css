@@ -1617,3 +1617,93 @@ button.online-player-meta-link:focus-visible {
     padding: 14px;
   }
 }
+
+.btn-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---- Touch / gamepad / Steam Big Picture ---- */
+button,
+a,
+input,
+select,
+.server-row {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.content,
+.modal {
+  overscroll-behavior: contain;
+}
+
+/* Focus ring for keyboard and gamepad navigation (hidden for mouse/touch). */
+.input-gamepad :focus,
+.input-keyboard :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 6px rgba(61, 214, 198, 0.22);
+}
+
+.input-gamepad input[type='range']:focus {
+  box-shadow: none;
+}
+
+/* Bigger hit targets on touch screens. */
+@media (pointer: coarse) {
+  .btn,
+  .nav button {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+
+  .btn-sm {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+
+  .titlebar-btn {
+    width: 56px;
+    height: 40px;
+  }
+
+  .titlebar {
+    height: 40px;
+  }
+
+  input[type='range'] {
+    min-height: 32px;
+  }
+
+  .btn:hover,
+  .nav button:hover {
+    transform: none;
+  }
+}
+
+/* Big Picture / Game Mode: fullscreen kiosk, larger UI, no window chrome. */
+.steam-mode .titlebar {
+  display: none;
+}
+
+.steam-mode .app-frame {
+  grid-template-rows: 1fr;
+}
+
+.steam-mode body,
+.steam-mode {
+  font-size: 18px;
+}
+
+.steam-mode .btn,
+.steam-mode .nav button {
+  min-height: 48px;
+  padding: 10px 20px;
+}
+
+.steam-mode .btn-sm {
+  min-height: 44px;
+}

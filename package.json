@@ -2,6 +2,7 @@
   "name": "awesomecraft-launcher",
   "version": "1.5.1",
   "productName": "AwesomeCraftLauncher",
+  "desktopName": "ru.awesomecraft.launcher.desktop",
   "description": "Minecraft launcher for AwesomeCraft projects",
   "author": "AwesomeCraft",
   "license": "MIT",

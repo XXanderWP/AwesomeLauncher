@@ -45,6 +45,8 @@ MIT (`LICENSE`, also declared in `package.json`)
 - Shared Java defaults in Settings; per-server overrides from Home
 - RAM inputs use slider + numeric field with validation against system memory
 - Linux Settings can install a user `.desktop` shortcut + icon for KDE/GNOME app menus
+- Linux Settings can also add/remove a Steam non-Steam-game shortcut (`src/main/services/desktop/steamShortcut.ts`, binary VDF in `src/shared/steamShortcuts.ts`). It edits `userdata/<id>/config/shortcuts.vdf` for every Steam profile (native, `~/.steam`, Flatpak, Snap), quotes the AppImage path (`$APPIMAGE`), copies `build/icon.png` into `config/grid/<appid>*.png`, keeps a one-time `.awesomecraft.bak`, and matches its entry by `AppName`. Steam running => restart needed to apply.
+- Input: `src/renderer/lib/inputNavigation.ts` provides gamepad (D-pad/left stick move, A activate, B back/close modal, LB/RB tabs, right stick scroll), arrow-key spatial navigation (`src/shared/spatialNav.ts`) and `input-*` classes on `<html>`. Touch gets larger targets via `@media (pointer: coarse)`. Big Picture / Game Mode (`src/shared/steamMode.ts`: gamescope or `SteamTenfoot`) goes fullscreen and adds `.steam-mode` (no titlebar, larger UI).
 - macOS DMG must include `How to remove quarantine.txt` via `dmg.contents` (not only app extraFiles)
 - Discord Rich Presence (`DiscordPresenceService`, client id in service): launcher / in-game / on-server states; toggle `settings.launcher.discordRichPresence` (default on)
 - Prominence in-game RPC comes from mods `sdrp` + `prominent_talents` (`📍 biome, dim` + `Level N | M Item Level`). Launcher mirrors it by enabling SDRP `logState` and parsing `Sent state to discord:` from game logs (`prominencePresence.ts`)

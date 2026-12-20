@@ -172,6 +172,13 @@ const translations = {
     'settings.desktopShortcut.add': 'Add application shortcut',
     'settings.desktopShortcut.remove': 'Remove application shortcut',
     'settings.desktopShortcut.installed': 'Shortcut is installed for this user.',
+    'settings.steamShortcut.hint':
+      'Add AwesomeCraft to Steam as a non-Steam game (Big Picture, Steam Deck Game Mode).',
+    'settings.steamShortcut.add': 'Add shortcut to Steam',
+    'settings.steamShortcut.remove': 'Remove shortcut from Steam',
+    'settings.steamShortcut.notFound': 'Steam installation was not found for this user.',
+    'settings.steamShortcut.installed': 'Shortcut is added to your Steam library.',
+    'settings.steamShortcut.restart': 'Steam is running: restart Steam to apply the change.',
     'settings.installUpdateMac': 'Install (admin password)',
     'settings.macUpdateHint':
       'macOS updates are installed manually. Install asks for an admin password, downloads the DMG, replaces the app, and removes Gatekeeper quarantine.',
@@ -369,6 +376,14 @@ const translations = {
     'settings.desktopShortcut.add': 'Добавить ярлык приложения',
     'settings.desktopShortcut.remove': 'Удалить ярлык приложения',
     'settings.desktopShortcut.installed': 'Ярлык установлен для текущего пользователя.',
+    'settings.steamShortcut.hint':
+      'Добавить AwesomeCraft в Steam как стороннюю игру (Big Picture, игровой режим Steam Deck).',
+    'settings.steamShortcut.add': 'Добавить ярлык в Steam',
+    'settings.steamShortcut.remove': 'Удалить ярлык из Steam',
+    'settings.steamShortcut.notFound': 'Установка Steam для этого пользователя не найдена.',
+    'settings.steamShortcut.installed': 'Ярлык добавлен в библиотеку Steam.',
+    'settings.steamShortcut.restart':
+      'Steam запущен: перезапустите Steam, чтобы изменения применились.',
     'settings.installUpdateMac': 'Установить (пароль администратора)',
     'settings.macUpdateHint':
       'На macOS обновления ставятся вручную. Кнопка установки запросит пароль администратора, скачает DMG, заменит приложение и снимет карантин Gatekeeper.',
@@ -566,6 +581,14 @@ const translations = {
     'settings.desktopShortcut.add': 'Додати ярлик програми',
     'settings.desktopShortcut.remove': 'Видалити ярлик програми',
     'settings.desktopShortcut.installed': 'Ярлик встановлено для поточного користувача.',
+    'settings.steamShortcut.hint':
+      'Додати AwesomeCraft до Steam як сторонню гру (Big Picture, ігровий режим Steam Deck).',
+    'settings.steamShortcut.add': 'Додати ярлик до Steam',
+    'settings.steamShortcut.remove': 'Видалити ярлик зі Steam',
+    'settings.steamShortcut.notFound': 'Встановлення Steam для цього користувача не знайдено.',
+    'settings.steamShortcut.installed': 'Ярлик додано до бібліотеки Steam.',
+    'settings.steamShortcut.restart':
+      'Steam запущено: перезапустіть Steam, щоб зміни застосувалися.',
     'settings.installUpdateMac': 'Встановити (пароль адміністратора)',
     'settings.macUpdateHint':
       'На macOS оновлення встановлюються вручну. Кнопка встановлення запросить пароль адміністратора, завантажить DMG, замінить програму і зніме карантин Gatekeeper.',

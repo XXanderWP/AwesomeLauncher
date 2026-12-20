@@ -4,12 +4,21 @@ import { getDefaultJvmOptions } from '@shared/javaDefaults'
 import { validateRamLimits } from '@shared/ramValidation'
 import { t } from '../i18n'
 import { RamSliderField } from '../components/RamSliderField'
+import { SteamIcon } from '../components/SteamIcon'
 
 interface DesktopShortcutStatus {
   supported: boolean
   installed: boolean
   desktopPath: string
   iconPath: string
+  execPath: string
+}
+
+interface SteamShortcutStatus {
+  supported: boolean
+  steamFound: boolean
+  installed: boolean
+  steamRunning: boolean
   execPath: string
 }
 
@@ -43,6 +52,9 @@ export function SettingsPage({
   const [shortcut, setShortcut] = useState<DesktopShortcutStatus | null>(null)
   const [shortcutBusy, setShortcutBusy] = useState(false)
   const [shortcutError, setShortcutError] = useState<string | null>(null)
+  const [steam, setSteam] = useState<SteamShortcutStatus | null>(null)
+  const [steamBusy, setSteamBusy] = useState(false)
+  const [steamError, setSteamError] = useState<string | null>(null)
   const isMac = platform === 'darwin'
   const [checkPending, setCheckPending] = useState(false)
   const onScrollHandledRef = useRef(onScrollHandled)
@@ -78,6 +90,17 @@ export function SettingsPage({
     let cancelled = false
     void window.awesomeAPI.getDesktopShortcutStatus().then((status) => {
       if (!cancelled) setShortcut(status)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [isLinux])
+
+  useEffect(() => {
+    if (!isLinux) return
+    let cancelled = false
+    void window.awesomeAPI.getSteamShortcutStatus().then((status) => {
+      if (!cancelled) setSteam(status)
     })
     return () => {
       cancelled = true
@@ -134,6 +157,21 @@ export function SettingsPage({
       }
     })
     await onPreviewLanguage(language)
+  }
+
+  async function toggleSteamShortcut(): Promise<void> {
+    setSteamBusy(true)
+    setSteamError(null)
+    try {
+      const next = steam?.installed
+        ? await window.awesomeAPI.removeSteamShortcut()
+        : await window.awesomeAPI.installSteamShortcut()
+      setSteam(next)
+    } catch (err) {
+      setSteamError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setSteamBusy(false)
+    }
   }
 
   async function toggleLinuxShortcut(): Promise<void> {
@@ -474,6 +512,30 @@ export function SettingsPage({
               <div className="hint">{t('settings.desktopShortcut.installed')}</div>
             )}
             {shortcutError && <div className="error-box">{shortcutError}</div>}
+            <p className="hint">{t('settings.steamShortcut.hint')}</p>
+            <div className="actions">
+              <button
+                className={`btn btn-sm btn-with-icon ${steam?.installed ? 'danger' : 'primary'}`}
+                type="button"
+                disabled={steamBusy || (!steam?.installed && steam?.steamFound === false)}
+                onClick={() => void toggleSteamShortcut()}
+              >
+                <SteamIcon />
+                {steam?.installed
+                  ? t('settings.steamShortcut.remove')
+                  : t('settings.steamShortcut.add')}
+              </button>
+            </div>
+            {steam && !steam.steamFound && !steam.installed && (
+              <div className="hint">{t('settings.steamShortcut.notFound')}</div>
+            )}
+            {steam?.installed && (
+              <div className="hint">{t('settings.steamShortcut.installed')}</div>
+            )}
+            {steam?.steamRunning && (steam.installed || steamBusy) && (
+              <div className="hint">{t('settings.steamShortcut.restart')}</div>
+            )}
+            {steamError && <div className="error-box">{steamError}</div>}
           </section>
         )}
 
