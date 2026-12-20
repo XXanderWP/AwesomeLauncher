@@ -89,6 +89,7 @@ dmg:
       name: How to remove quarantine.txt
 
 linux:
+  syncDesktopName: true
   target:
     - AppImage
   category: Game
